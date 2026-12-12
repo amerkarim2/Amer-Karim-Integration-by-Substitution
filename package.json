@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-integration-by-substitution",
+  "version": "1.0.0",
+  "description": "Integration by substitution in Arabic: the inner function, its derivative, and the definite integral each standard pattern turns into, checked against a numerical integral",
+  "main": "lib.js",
+  "scripts": { "test": "node --test" },
+  "keywords": ["maths", "calculus", "integration", "substitution", "arabic", "thanawiya"],
+  "author": "Amer Karim",
+  "license": "MIT"
+}
