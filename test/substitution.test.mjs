@@ -79,13 +79,13 @@ test('the six refusals carry their Arabic messages', () => {
   assert.throws(() => S.powerLinear(0, 1, 2, 0, 1), /المعامل a لازم يكون مختلف عن صفر، وإلا مفيش تعويض/);
   assert.throws(() => S.powerLinear(2, 1, -1, 0, 1), /الحالة n = -1 بتتحل باللوغاريتم، مش بقاعدة القوة/);
   assert.throws(() => S.powerLinear(2, 1, 2, 1, 1), /الحدين لازم يكونوا مختلفين/);
-  assert.throws(() => S.powerLinear(1, -10, 0.5, 0, 1), /القوس لازم يفضل موجب/);
+  assert.throws(() => S.powerLinear(1, -10, 0.5, 0, 1), /يجب أن يكون القوس موجبًا/);
   assert.throws(() => S.powerQuadratic(0, 1, 2, 0, 1), /المعامل a لازم يكون مختلف عن صفر، لأن du = 2 a x dx/);
-  assert.throws(() => S.logForm(1, 0, 0, 1), /المقام بيبقى صفر عند حد من الحدين/);
+  assert.throws(() => S.logForm(1, 0, 0, 1), /المقام يساوي صفرًا عند أحد طرفي الفترة/);
 });
 
 test('the log form refuses a denominator that changes sign', () => {
-  assert.throws(() => S.logForm(1, -4, 1, 3), /المقام بيغير إشارته بين الحدين/);
+  assert.throws(() => S.logForm(1, -4, 1, 3), /المقام يساوي صفرًا داخل فترة التكامل/);
 });
 
 test('a non-numeric input is refused', () => {
@@ -110,4 +110,18 @@ test('the page loads the same library and does not integrate itself', () => {
   assert.match(page, /Substitution\.logForm/);
   assert.doesNotMatch(page, /Math\.pow\(/);
   assert.doesNotMatch(page, /simpson/i);
+});
+
+test('poles and invalid fractional bases inside the interval are refused', () => {
+  assert.throws(() => S.logForm(1, -1, -2, 2), /داخل فترة التكامل/);
+  assert.throws(() => S.logForm(1, 0, 2, -2), /داخل فترة التكامل/);
+  assert.throws(() => S.powerQuadratic(1, -1, -2, -2, 2), /يصبح القوس صفرًا/);
+  assert.throws(() => S.powerLinear(1, 0, -2, -1, 1), /يصبح القوس صفرًا/);
+  assert.throws(() => S.powerQuadratic(1, -1, 0.5, -2, 2), /على كامل الفترة/);
+  near(S.logForm(1, 1, 1, 0).value, -Math.LN2);
+  near(S.powerLinear(1, 0, -2, -2, -1).value, 0.5);
+});
+
+test('overflow is reported instead of returning a non-finite result', () => {
+  assert.throws(() => S.powerLinear(1, 1, 1000, 0, 10), /خارج نطاق الحساب العددي/);
 });

@@ -12,7 +12,7 @@ The inner function, its derivative, and the definite integral each standard patt
 
 Each card shows `u₁`, `u₂`, the analytic value, a numerical integral of the same integrand, and the difference between them, so a student can see the substitution land on the same number the area under the curve gives.
 
-Refused in Arabic: `a = 0`, an exponent of `-1` in the power rule, two identical limits, a bracket that goes negative under a fractional exponent, a denominator of zero, and a denominator that changes sign between the limits.
+Refused in Arabic: `a = 0`, an exponent of `-1` in the power rule, two identical limits, a non-positive bracket under a fractional exponent, and any zero of a negative-power bracket or a logarithmic denominator anywhere in the interval, including a tangent zero.
 
 ## The library
 
@@ -30,7 +30,7 @@ Substitution.logForm(1, 1, 0, 1).value               // 0.693147 (ln 2)
 npm test
 ```
 
-Thirteen tests with the built-in `node:test` runner: the linear power values including a negative `b` and a fractional exponent, the quadratic case with its `2 a x`, the log form against `ln` of the ratio, every analytic value against the numerical integral, the step-count refusals, seven refusals with their Arabic messages, a non-numeric input, the library in a bare `vm` context, and the page loading that same library without integrating anything itself.
+The 15 tests cover the standard patterns, checks against numerical integration, invalid intervals with interior poles or non-positive fractional bases, overflow, and the browser loading the tested library.
 
 CI runs the suite on Node 18, 20 and 22 on every push.
 
