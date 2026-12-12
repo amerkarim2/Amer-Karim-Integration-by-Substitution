@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عامر كريم · التكامل بالتعويض</title>
+<meta name="description" content="التكامل بالتعويض: الدالة الداخلية ومشتقتها، والتكامل المحدود اللي بيتحول ليه كل شكل، مع تحقق عددي للنتيجة.">
+<meta name="author" content="Amer Karim">
+<style>
+  :root { --ink:#3f4a5c; --dim:#7d8799; --teal:#2f8f8a; --plum:#8a6bb5; --line:rgba(150,170,190,.32); --glass:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); line-height:1.75;
+    font-family:"Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif;
+    background:
+      radial-gradient(760px 520px at 88% -8%, #dff2ef 0%, rgba(223,242,239,0) 62%),
+      radial-gradient(680px 520px at 6% 12%, #e9e2fb 0%, rgba(233,226,251,0) 60%),
+      radial-gradient(900px 700px at 50% 108%, #eef6ff 0%, rgba(238,246,255,0) 65%),
+      linear-gradient(180deg, #fbfeff 0%, #f6f4fd 52%, #f5f9ff 100%);
+    background-attachment:fixed;
+  }
+  header { max-width:900px; margin:0 auto; padding:44px 20px 6px; text-align:center; }
+  h1 { margin:0 0 8px; font-size:26px; font-weight:600; }
+  h1 span { color:var(--teal); }
+  .sub { margin:0 auto; max-width:700px; color:var(--dim); font-size:14.5px; }
+  main { max-width:900px; margin:0 auto; padding:8px 20px 40px; }
+  .card {
+    background:var(--glass); border:1px solid rgba(255,255,255,.9); border-radius:22px;
+    padding:20px 22px; margin:18px 0; box-shadow:0 12px 34px rgba(120,150,170,.13);
+    backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  }
+  .card h2 { margin:0 0 2px; font-size:18px; font-weight:600; }
+  .formula { margin:0 0 4px; color:var(--plum); font-size:15px; }
+  .card p.hint { margin:0 0 14px; color:var(--dim); font-size:13.5px; }
+  input[type=number] {
+    font-family:"Cascadia Mono", Consolas, "Courier New", monospace; font-size:15px; color:var(--ink);
+    background:rgba(255,255,255,.85); border:1px solid var(--line); border-radius:14px;
+    padding:9px 12px; width:104px; direction:ltr; text-align:left;
+  }
+  input[type=number]:focus { outline:2px solid rgba(47,143,138,.35); outline-offset:1px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+  .field { display:flex; align-items:center; gap:7px; font-size:14px; }
+  .ltr { direction:ltr; unicode-bidi:isolate; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .out { display:grid; gap:10px; grid-template-columns:1fr; margin-top:14px; }
+  @media (min-width:680px) { .out.five { grid-template-columns:repeat(5,1fr); } .out.four { grid-template-columns:repeat(4,1fr); } .out.six { grid-template-columns:repeat(3,1fr); } }
+  .cell { background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .cell .k { color:var(--dim); font-size:12.5px; }
+  .cell .v { font-size:16.5px; color:#4a5a6b; direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .cell .v b { color:var(--teal); font-weight:600; }
+  .msg { min-height:20px; font-size:13.5px; margin-top:10px; }
+  .msg.bad { color:#c2517a; }
+  .msg.good { color:#5f8f74; }
+  footer { max-width:900px; margin:0 auto; padding:0 20px 44px; color:var(--dim); font-size:12.5px; text-align:center; }
+  @media (max-width:520px) { h1 { font-size:21px; } .card { padding:16px; border-radius:18px; } input[type=number] { width:88px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>عامر كريم <span>· التكامل بالتعويض</span></h1>
+  <p class="sub">التعويض بيمشي على خطوتين: تختار الدالة الداخلية <span class="ltr">u</span>، وتجيب مشتقتها <span class="ltr">du</span>. الصفحة بتعمل الخطوتين على الشكل اللي تختاره، وبتأكد الناتج بتكامل عددي.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>١. قوة لقوس خطي</h2>
+    <p class="formula ltr">∫ (a x + b)^n dx , u = a x + b , du = a dx</p>
+    <p class="hint">الناتج <span class="ltr">(u^(n+1)) / (a (n+1))</span>. الحدّين بالترتيب <span class="ltr">x₁</span> و <span class="ltr">x₂</span>.</p>
+    <div class="row">
+      <span class="field"><label for="a1">a</label><input type="number" id="a1" value="2" step="1"></span>
+      <span class="field"><label for="b1">b</label><input type="number" id="b1" value="1" step="1"></span>
+      <span class="field"><label for="n1">n</label><input type="number" id="n1" value="2" step="1"></span>
+      <span class="field"><label for="x11">x₁</label><input type="number" id="x11" value="0" step="1"></span>
+      <span class="field"><label for="x21">x₂</label><input type="number" id="x21" value="1" step="1"></span>
+    </div>
+    <div class="out five">
+      <div class="cell"><div class="k">u₁</div><div class="v" id="u1o">-</div></div>
+      <div class="cell"><div class="k">u₂</div><div class="v" id="u2o">-</div></div>
+      <div class="cell"><div class="k">القيمة</div><div class="v" id="v1o">-</div></div>
+      <div class="cell"><div class="k">تكامل عددي</div><div class="v" id="n1o">-</div></div>
+      <div class="cell"><div class="k">الفرق</div><div class="v" id="d1o">-</div></div>
+    </div>
+    <div class="msg" id="m1"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢. قوة لقوس تربيعي مضروب في x</h2>
+    <p class="formula ltr">∫ x (a x² + b)^n dx , u = a x² + b , du = 2 a x dx</p>
+    <p class="hint">الناتج <span class="ltr">(u^(n+1)) / (2 a (n+1))</span>.</p>
+    <div class="row">
+      <span class="field"><label for="a2">a</label><input type="number" id="a2" value="1" step="1"></span>
+      <span class="field"><label for="b2">b</label><input type="number" id="b2" value="1" step="1"></span>
+      <span class="field"><label for="n2">n</label><input type="number" id="n2" value="1" step="1"></span>
+      <span class="field"><label for="x12">x₁</label><input type="number" id="x12" value="0" step="1"></span>
+      <span class="field"><label for="x22">x₂</label><input type="number" id="x22" value="2" step="1"></span>
+    </div>
+    <div class="out five">
+      <div class="cell"><div class="k">u₁</div><div class="v" id="u3o">-</div></div>
+      <div class="cell"><div class="k">u₂</div><div class="v" id="u4o">-</div></div>
+      <div class="cell"><div class="k">القيمة</div><div class="v" id="v2o">-</div></div>
+      <div class="cell"><div class="k">تكامل عددي</div><div class="v" id="n2o">-</div></div>
+      <div class="cell"><div class="k">الفرق</div><div class="v" id="d2o">-</div></div>
+    </div>
+    <div class="msg" id="m2"></div>
+  </section>
+
+  <section class="card">
+    <h2>٣. الشكل اللوغاريتمي</h2>
+    <p class="formula ltr">∫ 2 a x / (a x² + b) dx = ln |u₂| - ln |u₁|</p>
+    <p class="hint">المشتقة في البسط، فالتكامل بيطلع لوغاريتم النسبة بين القوسين.</p>
+    <div class="row">
+      <span class="field"><label for="a3">a</label><input type="number" id="a3" value="1" step="1"></span>
+      <span class="field"><label for="b3">b</label><input type="number" id="b3" value="1" step="1"></span>
+      <span class="field"><label for="x13">x₁</label><input type="number" id="x13" value="0" step="1"></span>
+      <span class="field"><label for="x23">x₂</label><input type="number" id="x23" value="1" step="1"></span>
+    </div>
+    <div class="out five">
+      <div class="cell"><div class="k">u₁</div><div class="v" id="u5o">-</div></div>
+      <div class="cell"><div class="k">u₂</div><div class="v" id="u6o">-</div></div>
+      <div class="cell"><div class="k">القيمة</div><div class="v" id="v3o">-</div></div>
+      <div class="cell"><div class="k">تكامل عددي</div><div class="v" id="n3o">-</div></div>
+      <div class="cell"><div class="k">الفرق</div><div class="v" id="d3o">-</div></div>
+    </div>
+    <div class="msg" id="m3"></div>
+  </section>
+</main>
+
+<footer>
+  كل الأرقام من <span class="ltr">lib.js</span>، نفس الملف اللي الاختبارات بتشتغل عليه · مشروع من <b>عامر كريم</b> · <span class="ltr">MIT</span>
+</footer>
+
+<script src="lib.js?v=20261212"></script>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function iso(t) { return '\u2066' + t + '\u2069'; }
+  function fmt(v) {
+    if (Object.is(v, -0)) v = 0;
+    if (v === 0) return '0';
+    if (Math.abs(v) >= 1e7 || Math.abs(v) < 1e-4) return v.toExponential(3);
+    return String(Number(v.toPrecision(6)));
+  }
+  function clear(ids, msgId, err) {
+    ids.forEach(function (id) { $(id).textContent = '-'; });
+    var n = $(msgId); n.textContent = err.message; n.className = 'msg bad';
+  }
+  function note(msgId, text) { var n = $(msgId); n.textContent = text; n.className = 'msg good'; }
+
+  function run1() {
+    try {
+      var r = Substitution.powerLinear(Number($('a1').value), Number($('b1').value), Number($('n1').value), Number($('x11').value), Number($('x21').value));
+      $('u1o').textContent = fmt(r.u1);
+      $('u2o').textContent = fmt(r.u2);
+      $('v1o').innerHTML = '<b>' + fmt(r.value) + '</b>';
+      $('n1o').textContent = fmt(r.numeric);
+      $('d1o').textContent = fmt(r.diff);
+      note('m1', 'من ' + iso('u = ' + fmt(r.u1)) + ' لـ ' + iso('u = ' + fmt(r.u2)) + '، والناتج ' + iso(fmt(r.value)) + ' والتكامل العددي ' + iso(fmt(r.numeric)) + '.');
+    } catch (e) { clear(['u1o', 'u2o', 'v1o', 'n1o', 'd1o'], 'm1', e); }
+  }
+
+  function run2() {
+    try {
+      var r = Substitution.powerQuadratic(Number($('a2').value), Number($('b2').value), Number($('n2').value), Number($('x12').value), Number($('x22').value));
+      $('u3o').textContent = fmt(r.u1);
+      $('u4o').textContent = fmt(r.u2);
+      $('v2o').innerHTML = '<b>' + fmt(r.value) + '</b>';
+      $('n2o').textContent = fmt(r.numeric);
+      $('d2o').textContent = fmt(r.diff);
+      note('m2', 'القوس من ' + iso(fmt(r.u1)) + ' لـ ' + iso(fmt(r.u2)) + '، والقيمة ' + iso(fmt(r.value)) + ' والتكامل العددي ' + iso(fmt(r.numeric)) + '.');
+    } catch (e) { clear(['u3o', 'u4o', 'v2o', 'n2o', 'd2o'], 'm2', e); }
+  }
+
+  function run3() {
+    try {
+      var r = Substitution.logForm(Number($('a3').value), Number($('b3').value), Number($('x13').value), Number($('x23').value));
+      $('u5o').textContent = fmt(r.u1);
+      $('u6o').textContent = fmt(r.u2);
+      $('v3o').innerHTML = '<b>' + fmt(r.value) + '</b>';
+      $('n3o').textContent = fmt(r.numeric);
+      $('d3o').textContent = fmt(r.diff);
+      note('m3', 'لوغاريتم النسبة ' + iso(fmt(r.ratio)) + ' هو ' + iso(fmt(r.value)) + '، والتكامل العددي ' + iso(fmt(r.numeric)) + '.');
+    } catch (e) { clear(['u5o', 'u6o', 'v3o', 'n3o', 'd3o'], 'm3', e); }
+  }
+
+  function all() { run1(); run2(); run3(); }
+  ['a1', 'b1', 'n1', 'x11', 'x21', 'a2', 'b2', 'n2', 'x12', 'x22', 'a3', 'b3', 'x13', 'x23'].forEach(function (id) { $(id).addEventListener('input', all); });
+  all();
+})();
+</script>
+</body>
+</html>
